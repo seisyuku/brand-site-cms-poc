@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="8" fill="#f6e6d5"/>
-  <path d="M32 13v38M13 32h38M20 19l24 25m0-25L20 44" fill="none" stroke="#16213e" stroke-linecap="round" stroke-width="4"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#382b21"><path fill-rule="evenodd" d="M1 33Q30-10 63 31 34 74 1 33ZM7 33Q32 2 57 31 32 62 7 33Z"/><ellipse cx="32" cy="32" rx="10" ry="16" transform="rotate(35 32 32)" fill="#a43c20"/><circle fill="#fffbf0" cx="36" cy="26" r="3"/></svg>

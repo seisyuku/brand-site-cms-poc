@@ -1,7 +1,8 @@
 ---
 import { getCollection } from "astro:content";
-import Card from "@components/Card";
-import CategoryNav from "@components/CategoryNav.astro";
+import { getImage } from "astro:assets";
+import artwork from "../insight.png";
+import ArticleGrid from "@components/ArticleGrid.astro";
 import Footer from "@components/Footer.astro";
 import Header from "@components/Header.astro";
 import Layout from "@layouts/Layout.astro";
@@ -9,304 +10,247 @@ import getSortedPosts from "@utils/getSortedPosts";
 import postFilter from "@utils/postFilter";
 
 const posts = getSortedPosts(await getCollection("blog", postFilter));
-const featured = posts.filter(({ data }) => data.featured).slice(0, 2);
-const featuredSlugs = new Set(featured.map(({ slug }) => slug));
-const recent = posts.filter(({ slug }) => !featuredSlugs.has(slug)).slice(0, 4);
+
+const recent = posts.slice(0, 3);
+const featured = posts
+  .slice(3)
+  .filter(({ data }) => data.featured)
+  .slice(0, 2);
+const hero = await getImage({ src: artwork, format: "webp", quality: 87 });
 ---
 
-<Layout>
+<Layout title="米的商業現場 ｜ LordMi Works">
   <Header />
   <main id="main-content">
-    <section
-      class="site-container home-hero"
-      id="hero"
-      aria-labelledby="hero-title"
-    >
-      <div class="hero-copy">
-        <p class="eyebrow">米的商業現場 · 給台灣經營者與實務工作者</p>
-        <h1 id="hero-title">從商業趨勢<br />到企業營運</h1>
-        <p class="hero-deck">分享我的觀察與判斷，運用資料與 AI 改變你的未來</p>
-        <p class="home-copy">
-          我是米。我追蹤 AI
-          產業的變化，從公開資料出發，整理哪些值得留意，以及它可能怎麼影響你的團隊。
-        </p>
-        <div class="hero-actions">
-          <a class="action-link" href="/posts/"
-            >閱讀商業觀察 <span aria-hidden="true">↗</span></a
-          >
-          <a class="secondary-action" href="/about/"
-            >認識米 <span aria-hidden="true">→</span></a
-          >
+    <section class="hero" aria-labelledby="hero-title">
+      <img
+        src={hero.src}
+        alt=""
+        width={artwork.width}
+        height={artwork.height}
+        fetchpriority="high"
+      />
+      <div class="site-container">
+        <div class="copy">
+          <div class="eyebrow">寫給台灣的經營者與實務工作者</div>
+          <h1 id="hero-title">
+            看懂產業變化，<br />下一步怎麼走<span>？</span>
+          </h1>
+          <p>
+            我是米，做過管理、科技與媒體。我從 AI
+            產業的新聞和數據出發，談這些變化如何影響團隊的成本、工作與決策。
+          </p>
+          <div class="actions">
+            <a class="action-link" href="/posts/">閱讀觀點 <span>→</span></a><a
+              href="/about/">認識米 ↗</a
+            >
+          </div>
         </div>
       </div>
-      <aside class="field-notes" aria-label="我的觀察方法">
-        <span class="notes-kicker">LORDMI WORKS / 現場筆記</span>
-        <div class="notes-symbol" aria-hidden="true"><span>米</span></div>
-        <ol>
-          <li>
-            <span>01</span><div>
-              <strong>觀察變化</strong><p>從事件、資料與現場出發</p>
-            </div>
-          </li>
-          <li>
-            <span>02</span><div>
-              <strong>形成判斷</strong><p>釐清脈絡，也看見限制</p>
-            </div>
-          </li>
-          <li>
-            <span>03</span><div>
-              <strong>走向行動</strong><p>找到值得先驗證的一步</p>
-            </div>
-          </li>
-        </ol>
-      </aside>
     </section>
-
-    <section class="site-container start-paths" aria-labelledby="start-title">
-      <p class="eyebrow">從這裡開始</p>
-      <h2 id="start-title">你現在想釐清什麼？</h2>
-      <div class="path-grid">
-        <a href="/posts/"
-          ><span class="path-number" aria-hidden="true">01 ↗</span><h3>
-            看懂產業變化
-          </h3><p>
-            從 AI 商業事件、市場格局與技術變化，找到值得留意的訊號。
-          </p><span class="path-link">閱讀文章 →</span></a
-        >
-        <a href="/methods/"
-          ><span class="path-number" aria-hidden="true">02 ↗</span><h3>
-            理解判斷的方法
-          </h3><p>
-            看資料如何整理、假設如何拆解，以及問題如何一步步釐清。
-          </p><span class="path-link">看方法與案例 →</span></a
-        >
-        <a href="/services/"
-          ><span class="path-number" aria-hidden="true">03 ↗</span><h3>
-            討論團隊的下一步
-          </h3><p>從市場競爭或 AI 營運問題出發，了解適合的合作方式。</p><span
-            class="path-link">了解專業服務 →</span
-          ></a
-        >
+    <section class="site-container notes" aria-labelledby="notes-title">
+      <div class="bar">
+        <h2 id="notes-title">近期觀察</h2><span lang="en">Business Notes</span
+        ><a href="/posts/">全部文章 →</a>
       </div>
-    </section>
-
-    <section
-      class="home-band reading-surface"
-      id="writing"
-      aria-labelledby="writing-title"
-    >
-      <div class="site-container">
-        <p class="eyebrow">文章與觀點</p>
-        <h2 id="writing-title">AI 產業發生了什麼商業事件</h2>
-        <p class="home-copy">
-          從事件和來源出發，說明我的判斷，以及經營者下一步可以查什麼。
-        </p>
-        <CategoryNav />
-        {
-          featured.length > 0 && (
-            <div id="featured" class="home-posts">
-              <p class="eyebrow">精選文章</p>
-              <ul>
-                {featured.map(({ data, slug }) => (
-                  <Card
-                    href={`/posts/${slug}/`}
-                    frontmatter={data}
-                    secHeading={false}
-                  />
-                ))}
-              </ul>
-            </div>
-          )
-        }
-        {
-          recent.length > 0 && (
-            <div id="recent-posts" class="home-posts">
-              <p class="eyebrow">近期觀察</p>
-              <ul>
-                {recent.map(({ data, slug }) => (
-                  <Card
-                    href={`/posts/${slug}/`}
-                    frontmatter={data}
-                    secHeading={false}
-                  />
-                ))}
-              </ul>
-            </div>
-          )
-        }
-        {posts.length === 0 && <p class="muted-text">文章準備中。</p>}
-        <div class="inline-links"><a href="/posts/">所有文章 →</a></div>
-      </div>
-    </section>
-
-    <section class="home-band" id="about" aria-labelledby="about-title">
-      <div class="site-container">
-        <p class="eyebrow">關於我</p>
-        <h2 id="about-title">我是米。</h2>
-        <p class="home-copy">
-          做過管理、科技與媒體，現在主要在觀察未來：哪些只是新聞，哪些真的會改變我們怎麼工作與享受樂趣。
-        </p>
-        <div class="inline-links">
-          <a href="/about/">更多關於我 →</a><a href="/methods/"
-            >看我的工作方法 →</a
-          >
-        </div>
-      </div>
+      {
+        recent.length ? (
+          <ArticleGrid posts={recent} home />
+        ) : (
+          <p>文章準備中。</p>
+        )
+      }
+      {
+        featured.length > 0 && (
+          <div class="inline-links">
+            精選文章
+            {featured.map(({ slug, data }) => (
+              <a href={`/posts/${slug}/`}>{data.title} ↗</a>
+            ))}
+          </div>
+        )
+      }
     </section>
   </main>
   <Footer />
 </Layout>
-
 <style>
-  .home-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  .hero {
+    display: flex;
     align-items: center;
-    gap: clamp(2rem, 6vw, 5rem);
-    padding-block: clamp(2.75rem, 7vw, 5.5rem);
+    position: relative;
+    isolation: isolate;
+    min-height: clamp(445px, 34vw, 680px);
+    padding: 44px 0;
+    margin-bottom: 44px;
+  }
+  .hero img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+    z-index: -1;
+    mask-image: linear-gradient(90deg, #0002, #0004 30%, #0008 41%, #000 57%);
+  }
+  .copy {
+    width: 48%;
   }
   h1 {
-    font-size: clamp(2.25rem, 4.8vw, 3.75rem);
-    text-wrap: balance;
+    font-size: clamp(40px, 4.05vw, 60px);
+    line-height: 1.34;
+    margin: 18px 0;
+    letter-spacing: 0.025em;
   }
-  h2 {
-    font-size: clamp(1.5rem, 3vw, 2rem);
-  }
-  .eyebrow + :is(h1, h2) {
-    margin-top: var(--space-2);
-  }
-  .hero-deck {
-    font-size: clamp(1.125rem, 2.5vw, 1.5rem);
-    font-weight: 650;
-    margin-top: var(--space-3);
-  }
-  .home-copy {
-    max-width: 44em;
-    margin-top: var(--space-2);
-  }
-  .home-band {
-    border-top: 1px solid rgb(var(--color-border));
-    padding-block: var(--section-space);
-  }
-  .home-posts {
-    margin-top: var(--space-4);
-  }
-  .home-posts .eyebrow {
-    margin-bottom: var(--space-2);
-  }
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    margin-top: 1.75rem;
-  }
-  .hero-actions a {
-    min-height: 48px;
-    padding: 0.65rem 1.25rem;
-    gap: 1rem;
-  }
-  .secondary-action {
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid rgb(var(--color-border));
-    border-radius: var(--radius-control);
-  }
-  .field-notes {
-    background: rgb(var(--color-surface-brand));
-    padding: clamp(1.5rem, 3vw, 2.5rem);
-    border: 1px solid rgb(var(--color-border));
-    border-radius: 1rem;
-    color: rgb(var(--color-brand));
-  }
-  .notes-kicker {
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-  }
-  .notes-symbol {
-    display: grid;
-    place-items: center;
-    width: 7rem;
-    height: 7rem;
-    margin: 1.5rem auto;
-    border: 1px solid rgb(var(--color-accent));
-    border-radius: 50%;
-    box-shadow: 10px 5px 0 rgb(var(--color-surface-frame));
-  }
-  .notes-symbol span {
-    font: 700 3rem var(--font-display);
-  }
-  .field-notes ol {
-    display: grid;
-    gap: 1rem;
-  }
-  .field-notes li {
-    display: flex;
-    gap: 1rem;
-    border-top: 1px solid rgb(var(--color-border));
-    padding-top: 0.75rem;
-  }
-  .field-notes li > span {
+  h1 span,
+  .bar a:hover,
+  .actions a:last-child:hover {
     color: rgb(var(--color-accent));
-    font-size: 0.8125rem;
-    padding-top: 0.2rem;
   }
-  .field-notes p {
-    font-size: 0.875rem;
-    color: rgb(var(--color-muted));
+  .hero p {
+    font-size: clamp(16px, 1.26vw, 19px);
+    color: var(--hero-text);
+    max-width: 23em;
+    line-height: 1.9;
+    text-wrap: pretty;
   }
-  .start-paths {
+  .actions,
+  .bar,
+  .bar h2 {
+    display: flex;
+    align-items: center;
+  }
+  .actions {
+    margin-top: 25px;
+    gap: 30px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .action-link {
+    padding: 12px 24px;
+    gap: 20px;
+    border-radius: 3px;
+  }
+  .action-link:hover {
+    background: var(--deep-rust);
+    text-decoration: none;
+  }
+  .actions a:last-child {
+    border-bottom: 1px solid;
+    padding-bottom: 2px;
+  }
+  .notes {
     padding-bottom: var(--section-space);
   }
-  .path-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.5rem;
-    margin-top: 1.5rem;
+  .bar {
+    gap: 17px;
+    padding-bottom: 22px;
   }
-  .path-grid > a {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 1.5rem;
-    border: 1px solid rgb(var(--color-border));
-    border-radius: 0.5rem;
+  .bar h2 {
+    gap: 16px;
+    font-size: 32px;
   }
-  .path-grid > a:hover {
-    border-color: rgb(var(--color-accent));
+  .bar h2:before {
+    content: "";
+    width: 9px;
+    height: 21px;
+    background: var(--gold);
+    border-radius: 100% 0;
+    transform: rotate(17deg);
   }
-  .path-number {
-    color: rgb(var(--color-accent));
-    font-size: 0.875rem;
-    margin-bottom: 1rem;
+  .bar span {
+    color: var(--ochre);
+    font: italic 19px Georgia;
   }
-  .path-grid h3 {
-    font-size: 1.25rem;
+  .bar a {
+    margin-left: auto;
+    font-size: 15px;
   }
-  .path-grid p {
-    color: rgb(var(--color-muted));
-    margin: 0.75rem 0 1.25rem;
+  .inline-links {
+    align-items: center;
+    border-top: 1px solid rgb(var(--color-border));
+    padding-top: 16px;
   }
-  .path-link {
-    color: rgb(var(--color-accent));
-    margin-top: auto;
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-  }
-  @media (max-width: 767px) {
-    .home-hero,
-    .path-grid {
-      grid-template-columns: 1fr;
+  @media (min-width: 741px) and (max-width: 1150px) {
+    .copy {
+      width: 52%;
     }
-    .field-notes {
-      max-width: 100%;
+    .hero img {
+      object-position: 76% center;
     }
-    .notes-symbol {
-      width: 5rem;
-      height: 5rem;
+    h1 {
+      font-size: 4.5vw;
+    }
+    .hero p {
+      max-width: 21em;
+    }
+    .hero {
+      min-height: 420px;
+    }
+    .hero:after {
+      content: "";
+      position: absolute;
+      inset: 0 42% 0 0;
+      background: linear-gradient(
+        90deg,
+        var(--wash),
+        var(--wash) 78%,
+        transparent
+      );
+      z-index: -1;
+    }
+  }
+  @media (max-width: 740px) {
+    .hero {
+      display: block;
+      min-height: 0;
+      padding: 34px 0 65vw;
+      margin-bottom: 32px;
+    }
+    .copy {
+      width: 100%;
+    }
+    .hero img {
+      top: auto;
+      height: 63vw;
+      object-position: right bottom;
+      mask-image: linear-gradient(transparent, #000 17%);
+    }
+    h1 {
+      font-size: clamp(30px, 9.6vw, 50px);
+      margin: 14px 0;
+    }
+    .hero p {
+      max-width: 31em;
+    }
+    .actions {
+      margin-top: 20px;
+      gap: 24px;
+    }
+    .action-link {
+      padding: 9px 17px;
+    }
+    .bar h2 {
+      gap: 10px;
+      font-size: 25px;
+    }
+    .bar h2:before {
+      height: 17px;
+      width: 7px;
+    }
+    .bar {
+      padding-bottom: 16px;
+      gap: 10px;
+    }
+    .bar span {
+      display: none;
+    }
+    .bar a {
+      font-size: 14px;
     }
   }
 </style>
-
 <script>
   const formerSections = new Map([
     ["#services", "/services/"],

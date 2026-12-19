@@ -12,7 +12,8 @@ const { active } = Astro.props;
   <ul>
     <li>
       <a href="/posts/" aria-current={active === "all" ? "page" : undefined}
-        >全部</a>
+        >全部</a
+      >
     </li>
     {
       postCategories.map(({ name, tag }) => (
@@ -33,24 +34,19 @@ const { active } = Astro.props;
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-block: var(--space-4);
+    gap: 8px 22px;
+    margin-block: 24px;
   }
   a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding-inline: var(--space-3);
-    border: 1px solid rgb(var(--color-border));
-    border-radius: var(--radius-control);
-    font-size: 0.875rem;
+    font-size: 15px;
   }
-  a:hover {
-    border-color: rgb(var(--color-accent));
-  }
-  a[aria-current="page"] {
-    background: rgb(var(--color-accent));
-    border-color: rgb(var(--color-accent));
-    color: rgb(var(--color-on-accent));
+  a:hover,
+  a[aria-current] {
+    color: rgb(var(--color-accent));
+    text-decoration: underline;
+    text-underline-offset: 7px;
   }
 </style>

@@ -13,10 +13,10 @@ const contactLinks = SOCIALS.filter(({ active, href }) => active && href);
 
 <Layout title={`${title} | ${SITE.title}`} {description}>
   <Header />
-  <Main pageTitle={title}>
+  <Main pageTitle={title} pageDesc="你正在考慮哪一項商業決策？">
     <section class="contact-panel" aria-labelledby="contact-question">
-      <h2 id="contact-question">你現在遇到什麼問題？</h2>
-      <p>{description}</p>
+      <h2 id="contact-question">來信前，可以先想三件事</h2>
+      <p>{description}</p><h2 class="mt-8">合作管道</h2>
       {
         contactLinks.length ? (
           <div class="inline-links">
@@ -35,9 +35,7 @@ const contactLinks = SOCIALS.filter(({ active, href }) => active && href);
 
 <style>
   .contact-panel {
-    border-top: 1px solid rgb(var(--color-border));
     margin-top: var(--space-4);
-    padding-block: var(--space-6);
   }
   p {
     margin-top: var(--space-2);

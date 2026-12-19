@@ -5,19 +5,24 @@
 @layer base {
   :root {
     color-scheme: only light;
-    --color-fill: 250, 244, 235;
-    --color-text-base: 44, 38, 32;
-    --color-muted: 105, 92, 79;
-    --color-accent: 145, 65, 43;
-    --color-on-accent: 250, 244, 235;
+    --color-fill: 255, 251, 240;
+    --color-text-base: 48, 44, 37;
+    --color-muted: 101, 90, 69;
+    --color-accent: 158, 54, 30;
+    --color-on-accent: 255, 251, 240;
     --color-card: var(--color-fill);
     --color-card-muted: var(--color-fill);
-    --color-border: 214, 201, 185;
-    /* Reading stays continuous; warm surfaces frame the site. */
-    --color-brand: 22, 33, 62;
-    --color-surface-brand: 246, 230, 213;
-    --color-surface-frame: 234, 216, 198;
-    --font-display: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+    --color-border: 215, 201, 175;
+    --gold: #c48a30;
+    --ochre: #886a37;
+    --bronze: #a38658;
+    --deep-rust: #732b19;
+    --hero-text: #423729;
+    --wash: #fcf1da;
+    --color-brand: var(--color-text-base);
+    --color-surface-brand: var(--color-fill);
+    --color-surface-frame: var(--color-fill);
+    --font-display: "Songti TC", "Noto Serif TC", "PMingLiU", Georgia, serif;
     --font-body: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui,
       sans-serif;
     --space-1: 0.25rem;
@@ -26,21 +31,21 @@
     --space-4: 1rem;
     --space-6: 1.5rem;
     --space-8: 2rem;
-    --type-page-title: clamp(2rem, 5vw, 3rem);
-    --type-section-title: clamp(1.5rem, 3vw, 2rem);
+    --type-page-title: clamp(2.125rem, 4vw, 3.125rem);
+    --type-section-title: clamp(1.5rem, 3vw, 1.6875rem);
     --type-subsection-title: 1.25rem;
-    --type-card-title: clamp(1.1875rem, 2.2vw, 1.5rem);
+    --type-card-title: clamp(1.25rem, 2.2vw, 1.3125rem);
     --section-space: clamp(2rem, 5vw, 4rem);
-    --page-gutter: clamp(1.25rem, 4.8vw, 3rem);
-    --site-width: 72rem;
-    --reading-width: 45rem;
+    --page-gutter: 5.5vw;
+    --site-width: 76.25rem;
+    --reading-width: 51.25rem;
     --radius-control: 0.25rem;
     --radius-media: 0.5rem;
   }
   body {
     @apply flex min-h-[100svh] flex-col bg-skin-fill text-skin-base;
     font-family: var(--font-body);
-    line-height: 1.7;
+    line-height: 1.8;
     overflow-wrap: anywhere;
   }
   ::selection {
@@ -64,6 +69,7 @@
     font-size: var(--type-page-title);
   }
   h2 {
+    font-family: var(--font-display);
     font-size: var(--type-section-title);
   }
   h3 {
@@ -76,6 +82,7 @@
     margin-top: 0;
   }
   .standard-page h2 {
+    font-family: var(--font-display);
     font-size: var(--type-section-title);
     line-height: 1.45;
   }
@@ -84,7 +91,7 @@
     line-height: 1.45;
   }
   a {
-    @apply outline-2 outline-offset-1 outline-skin-fill
+    @apply outline-skin-fill outline-2 outline-offset-1
     focus-visible:no-underline focus-visible:outline-dashed;
   }
   svg {
@@ -118,7 +125,7 @@
   }
   .prose {
     font-size: clamp(1.0625rem, 1.6vw, 1.125rem);
-    line-height: 1.85;
+    line-height: 1.95;
     max-width: var(--reading-width);
   }
   .prose a {
@@ -196,24 +203,17 @@
 @layer components {
   .site-container,
   .reading-container {
-    width: min(100%, var(--site-width));
+    width: min(89%, var(--site-width));
     margin-inline: auto;
-    padding-inline: var(--page-gutter);
   }
   .reading-container {
-    width: min(100%, calc(var(--reading-width) + 2 * var(--page-gutter)));
+    width: min(89%, var(--reading-width));
   }
   .reading-surface {
     background: rgb(var(--color-card));
   }
   .muted-text {
     color: rgb(var(--color-muted));
-  }
-  .eyebrow {
-    color: rgb(var(--color-brand));
-    font-size: 0.875rem;
-    font-weight: 650;
-    letter-spacing: 0.035em;
   }
   .action-link {
     display: inline-flex;
@@ -242,38 +242,106 @@
     text-decoration: underline;
     text-underline-offset: 0.25em;
   }
+
+  .eyebrow,
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: rgb(var(--color-accent));
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+  .eyebrow:before,
+  .breadcrumb:before {
+    content: "";
+    width: 22px;
+    border-top: 2px solid var(--gold);
+  }
+  .page-description {
+    font-size: clamp(18px, 2vw, 20px);
+    padding-bottom: 28px;
+    border-bottom: 1px solid rgb(var(--color-border));
+  }
+  .page-body {
+    font-size: clamp(17px, 1.6vw, 18px);
+    line-height: 1.95;
+  }
   .post-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 130px 1fr 32px;
+    gap: 24px;
     border-top: 1px solid rgb(var(--color-border));
-    padding-block: var(--space-3) var(--space-4);
+    padding: 25px 0;
+    font-size: 16px;
+    line-height: 1.8;
   }
   .post-row-meta {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 var(--space-2);
-    margin-bottom: var(--space-1);
-    color: rgb(var(--color-muted));
-    font-size: 0.875rem;
+    flex-direction: column;
+    align-items: start;
+    gap: 4px;
+    font-size: 14px;
+    color: rgb(var(--color-accent));
+    font-weight: 600;
   }
   .post-row-meta a {
-    color: rgb(var(--color-accent));
+    position: relative;
+    z-index: 1;
+  }
+  .post-row-meta a:hover {
     text-decoration: underline;
+  }
+  .post-row-meta time {
+    font-weight: 400;
   }
   .post-row :is(h2, h3) {
-    font-size: var(--type-card-title);
+    font: 700 var(--type-card-title) / 1.4 var(--font-display);
+    letter-spacing: 0.02em;
   }
-  .post-row :is(h2, h3) a:hover {
+  .post-row h3 {
+    font-size: 23px;
+  }
+  .post-row :is(h2, h3) a:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .post-row:hover :is(h2, h3),
+  .row-arrow {
     color: rgb(var(--color-accent));
-    text-decoration: underline;
+  }
+  .row-arrow {
+    font-size: 24px;
+    line-height: 1.4;
   }
   .post-row p {
+    margin-top: 7px;
     color: rgb(var(--color-muted));
-    margin-top: var(--space-1);
+  }
+  @media (max-width: 740px) {
+    .post-row {
+      grid-template-columns: 1fr 25px;
+      gap: 8px 10px;
+      padding: 22px 0;
+      font-size: 15px;
+    }
+    .post-row-meta {
+      grid-column: 1/-1;
+      flex-direction: row;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    .post-row h3 {
+      font-size: 20px;
+    }
   }
   .display-none {
     @apply hidden;
   }
   .focus-outline {
-    @apply outline-2 outline-offset-1 outline-skin-fill focus-visible:no-underline focus-visible:outline-dashed;
+    @apply outline-skin-fill outline-2 outline-offset-1 focus-visible:no-underline focus-visible:outline-dashed;
   }
 }

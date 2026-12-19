@@ -6,7 +6,8 @@ import Main from "@layouts/Main.astro";
 import { SITE } from "@config";
 
 const title = "方法與案例";
-const description = "把問題拆成可驗證的判斷。";
+const description =
+  "一家中小企業準備更換 AI 工具。主管該先看報價，還是先看同事每天怎麼用？";
 ---
 
 <Layout title={`${title} | ${SITE.title}`} {description}>
@@ -14,16 +15,22 @@ const description = "把問題拆成可驗證的判斷。";
   <Main pageTitle={title} pageDesc={description}>
     <ol class="method-grid">
       <li>
-        <strong>界定決策</strong>
-        <p>先說清楚要決定什麼，以及時間和資源限制。</p>
+        <h2>界定決策</h2>
+        <p>
+          以客服回信為例，先確認團隊希望縮短等候時間、減少重工，或降低每件服務成本。這三個目標會導向不同的測試。
+        </p>
       </li>
       <li>
-        <strong>查核資料</strong>
-        <p>區分可查證的事實、推論和待確認事項。</p>
+        <h2>查核資料</h2>
+        <p>
+          先從現有紀錄確認每封回信的處理時間和修改次數，再請客服人員指出哪些情況最容易出錯。
+        </p>
       </li>
       <li>
-        <strong>比較選項</strong>
-        <p>以同一組條件衡量成本、風險和驗證方式。</p>
+        <h2>比較選項</h2>
+        <p>
+          選一批已去識別的案例，同時交給新舊工具處理。記下完成時間、需要修正的地方與移轉成本，再決定是否擴大試用。
+        </p>
       </li>
     </ol>
     <details class="method-example">
@@ -45,8 +52,6 @@ const description = "把問題拆成可驗證的判斷。";
     display: grid;
     gap: var(--space-4) var(--space-6);
     margin-block: var(--space-4);
-    list-style: decimal;
-    padding-inline-start: 1.5rem;
   }
   .method-example {
     border-block: 1px solid rgb(var(--color-border));
@@ -58,10 +63,5 @@ const description = "把問題拆成可驗證的判斷。";
   }
   .method-example p {
     margin-top: var(--space-2);
-  }
-  @media (min-width: 640px) {
-    .method-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
   }
 </style>

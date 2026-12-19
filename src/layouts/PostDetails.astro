@@ -53,7 +53,9 @@ const layoutProps = {
     <div class="reading-container post-content">
       <div class="inline-links"><a href="/posts/">← 文章與觀點</a></div>
       <h1 transition:name={slugifyStr(title)} class="post-title">{title}</h1>
-      <div class="muted-text post-byline">
+      <p class="page-description muted-text">{description}</p><div
+        class="muted-text post-byline"
+      >
         <span>{author}</span>
         <Datetime
           pubDatetime={pubDatetime}
@@ -98,7 +100,7 @@ const layoutProps = {
 
 <style>
   .post-content {
-    padding-block: var(--space-4) var(--section-space);
+    padding-block: var(--space-8) var(--section-space);
   }
   .post-title {
     font-size: var(--type-page-title);

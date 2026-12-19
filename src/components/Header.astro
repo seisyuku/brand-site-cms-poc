@@ -1,6 +1,4 @@
 ---
-import { SITE } from "@config";
-
 interface Props {
   activeNav?: "posts" | "tags" | "about" | "search";
 }
@@ -8,15 +6,14 @@ interface Props {
 const { activeNav } = Astro.props;
 const { pathname } = Astro.url;
 const links = [
-  { href: "/", name: "首頁", current: pathname === "/" },
-  { href: "/about/", name: "關於我", current: activeNav === "about" },
-  { href: "/services/", name: "專業服務", current: pathname === "/services/" },
   {
     href: "/posts/",
     name: "文章與觀點",
     current: activeNav === "posts" || activeNav === "tags",
   },
   { href: "/methods/", name: "方法與案例", current: pathname === "/methods/" },
+  { href: "/services/", name: "專業服務", current: pathname === "/services/" },
+  { href: "/about/", name: "關於米", current: activeNav === "about" },
   {
     href: "/contact/",
     name: "聯絡合作",
@@ -30,19 +27,16 @@ const links = [
   <a class="skip-link" href="#main-content">跳至主要內容</a>
   <div class="site-container header-inner">
     <a href="/" class="wordmark">
-      <strong>{SITE.title}</strong>
-      <span>米的商業現場</span>
+      <img src="/favicon.svg" alt="" width="48" height="48" /><strong
+        >米的商業現場<small>LORDMI WORKS</small></strong
+      >
     </a>
     <nav id="site-navigation" aria-label="主導覽">
       <ul>
         {
           links.map(({ href, name, current, primary }) => (
-            <li>
-              <a
-                href={href}
-                aria-current={current ? "page" : undefined}
-                class:list={[{ "action-link": primary }]}
-              >
+            <li class:list={[{ "mobile-contact": primary }]}>
+              <a href={href} aria-current={current ? "page" : undefined}>
                 {name}
               </a>
             </li>
@@ -53,7 +47,17 @@ const links = [
     <div class="header-tools">
       <a
         href="/search/"
-        aria-current={activeNav === "search" ? "page" : undefined}>搜尋</a
+        aria-label="搜尋文章"
+        aria-current={activeNav === "search" ? "page" : undefined}
+        ><svg viewBox="0 0 24 24" aria-hidden="true"
+          ><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"
+          ></path></svg
+        ></a
+      ><a
+        class="contact"
+        href="/contact/"
+        aria-current={pathname === "/contact/" ? "page" : undefined}
+        >聯絡合作 ↗</a
       >
       <button
         class="menu-toggle"
@@ -81,45 +85,35 @@ const links = [
     background: rgb(var(--color-surface-brand));
     border-bottom: 1px solid rgb(var(--color-border));
   }
-  .header-inner {
-    display: grid;
-    grid-template-columns: auto auto;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
-    padding-block: var(--space-3);
-  }
-  .wordmark {
-    display: grid;
-    width: fit-content;
-    color: rgb(var(--color-brand));
-    line-height: 1.25;
-    white-space: nowrap;
-  }
-  .wordmark strong {
-    font: 700 1.375rem var(--font-display);
-  }
-  .wordmark span {
-    margin-top: var(--space-1);
-    font-size: 0.8125rem;
-  }
-  nav {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
+
+  .header-inner,
+  .wordmark,
   nav ul,
   .header-tools {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0 var(--space-3);
   }
-  nav .action-link {
-    color: rgb(var(--color-on-accent));
+  .header-inner {
+    min-height: 80px;
+    justify-content: space-between;
   }
-  .header-tools {
-    justify-self: end;
-    gap: 0 var(--space-1);
+  .wordmark {
+    gap: 12px;
+  }
+  .wordmark strong {
+    font: 700 22px/1.25 var(--font-display);
+    letter-spacing: 0.09em;
+  }
+  .wordmark small {
+    display: block;
+    font: 11px/1.5 Georgia;
+    letter-spacing: 3px;
+    margin-top: 3px;
+  }
+  nav ul {
+    gap: clamp(20px, 3vw, 44px);
+    font-size: 15px;
+    font-weight: 550;
   }
   nav a,
   .header-tools a,
@@ -127,27 +121,44 @@ const links = [
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    font-size: 0.875rem;
-    white-space: nowrap;
-  }
-  nav a:hover:not(.action-link),
-  [aria-current="page"] {
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-  }
-  .header-tools button {
     justify-content: center;
+  }
+  .header-tools a,
+  .header-tools button {
     min-width: 44px;
   }
+  .header-tools {
+    gap: 12px;
+  }
+  .header-tools .contact {
+    border: 1px solid var(--bronze);
+    padding: 8px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 3px;
+  }
+  .contact:hover,
+  .contact[aria-current] {
+    background: rgb(var(--color-brand));
+    color: rgb(var(--color-fill));
+  }
+  a:hover,
+  button:hover {
+    color: rgb(var(--color-accent));
+  }
+  nav a[aria-current] {
+    text-decoration: underline 2px rgb(var(--color-accent));
+    text-underline-offset: 9px;
+  }
   .header-tools svg {
-    width: 1.125rem;
-    height: 1.125rem;
+    width: 22px;
+    height: 22px;
     fill: none;
     stroke: currentColor;
+    stroke-width: 2;
     stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.5;
   }
+  .mobile-contact,
   .header-tools .menu-toggle,
   .menu-toggle .close-icon,
   .menu-toggle[aria-expanded="true"] .menu-icon {
@@ -155,10 +166,6 @@ const links = [
   }
   .menu-toggle[aria-expanded="true"] .close-icon {
     display: block;
-  }
-  .header-tools button:focus-visible {
-    outline: 2px solid rgb(var(--color-accent));
-    outline-offset: 2px;
   }
   .skip-link {
     position: absolute;
@@ -173,13 +180,16 @@ const links = [
     transform: none;
   }
 
-  @media not all and (min-width: 960px) {
+  @media (max-width: 920px) {
     .header-inner {
-      gap: var(--space-1) var(--space-2);
-      padding-block: var(--space-2);
+      flex-wrap: wrap;
     }
-    .wordmark strong {
-      font-size: 1.25rem;
+    nav {
+      order: 3;
+      width: 100%;
+    }
+    nav ul {
+      flex-wrap: wrap;
     }
     .site-header[data-nav-ready] .menu-toggle {
       display: inline-flex;
@@ -188,39 +198,53 @@ const links = [
       display: none;
       position: absolute;
       top: 100%;
-      inset-inline: 0;
-      max-height: calc(100dvh - var(--site-header-height, 4rem));
-      overflow-y: auto;
-      padding: var(--space-2) var(--page-gutter) var(--space-3);
-      border-bottom: 1px solid rgb(var(--color-border));
-      background: rgb(var(--color-surface-brand));
+      left: 0;
+      max-height: calc(100dvh - var(--site-header-height, 5rem));
+      overflow: auto;
+      background: rgb(var(--color-fill));
+      border-block: 1px solid rgb(var(--color-border));
+      padding: 16px var(--page-gutter);
     }
     .site-header[data-menu-open] nav {
       display: block;
     }
     .site-header[data-nav-ready] nav ul {
       display: grid;
+      gap: 6px;
     }
-    .site-header[data-nav-ready] nav a:not(.action-link) {
+    .site-header[data-nav-ready] nav a {
       width: 100%;
+      justify-content: start;
     }
   }
-
-  @media (min-width: 960px) {
+  @media (max-width: 740px) {
     .header-inner {
-      grid-template-columns: auto 1fr auto;
+      min-height: 68px;
     }
-    nav {
-      grid-column: auto;
-      grid-row: auto;
+    .wordmark {
+      gap: 8px;
     }
-    nav ul {
-      justify-content: end;
-      gap: 0 var(--space-4);
+    .wordmark img {
+      width: 36px;
+    }
+    .wordmark strong {
+      font-size: 17px;
+    }
+    .wordmark small {
+      font-size: 9px;
+      letter-spacing: 2px;
+    }
+    .header-tools {
+      gap: 0;
+    }
+    .header-tools .contact {
+      display: none;
+    }
+    .mobile-contact {
+      display: inline-flex;
     }
   }
 </style>
-
 <script>
   const headerSize = new ResizeObserver(([entry]) => {
     updateHeaderHeight(entry.target);

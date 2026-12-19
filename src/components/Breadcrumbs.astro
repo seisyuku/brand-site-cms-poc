@@ -64,8 +64,12 @@ if (section === "tags" && tagOrPage) {
 
 <style>
   .breadcrumb {
-    padding-top: var(--space-6);
-    font-size: 0.875rem;
+    padding-top: 55px;
+  }
+  @media (max-width: 740px) {
+    .breadcrumb {
+      padding-top: 35px;
+    }
   }
   ol {
     display: flex;

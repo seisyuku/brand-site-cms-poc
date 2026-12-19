@@ -17,6 +17,7 @@ export default function Card({ href, frontmatter, secHeading = true }: Props) {
   return (
     <li className="post-row">
       <div className="post-row-meta">
+        {frontmatter.featured && <span>精選</span>}
         {category && (
           <a href={`/tags/${encodeURIComponent(category.tag)}/`}>
             {category.name}
@@ -24,10 +25,15 @@ export default function Card({ href, frontmatter, secHeading = true }: Props) {
         )}
         <Datetime pubDatetime={pubDatetime} modDatetime={modDatetime} />
       </div>
-      <Heading style={{ viewTransitionName: slugifyStr(title) }}>
-        <a href={href}>{title}</a>
-      </Heading>
-      <p>{description}</p>
+      <div>
+        <Heading style={{ viewTransitionName: slugifyStr(title) }}>
+          <a href={href}>{title}</a>
+        </Heading>
+        <p>{description}</p>
+      </div>
+      <span className="row-arrow" aria-hidden="true">
+        ↗
+      </span>
     </li>
   );
 }
