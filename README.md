@@ -42,3 +42,9 @@ node scripts/check-publish-validation.mjs
 舊驗收目錄 `/Users/lordmi/Downloads/brand-site-publish-validation-P0UPaj` 保留為搬移前副本；後續開發請以本專案目錄為準，避免兩邊同時修改。
 
 搬移紀錄與驗證輸出位於 `/Users/lordmi/Downloads/Lean-migration-2026-11-08/`。保留既有 LICENSE 與上游說明。
+
+## works.lordmi.com 正式發布
+
+正式分支為 `codex/works-production`。Sveltia 仍寫入 `codex/Works_Web-setup`。要發布文章，先將審核過的 Markdown 及圖片帶入正式分支，再把 slug 加入 `src/utils/postFilter.ts` 的 released 清單。草稿和未到發布時間的文章仍會排除。
+
+使用 .nvmrc 的 Node 版本與 npm ci，再執行 `npm run build:production`，只發布通過檢查的 dist。正式建置排除管理後台與測試資料。預覽驗收使用原有 npm run build 與 scripts/check-publish-validation.mjs。

@@ -3,6 +3,10 @@ import type { Site, SocialObjects } from "./types";
 const netlifyValidationBranch = "codex/sveltia-publish-validation";
 const env = typeof process !== "undefined" ? process.env : undefined;
 
+export const isProductionSite =
+  env?.WORKS_RELEASE === "production" ||
+  env?.CF_PAGES_BRANCH === "codex/works-production";
+
 const cloudflarePreviewURL =
   env?.CF_PAGES_BRANCH === "codex/Works_Web-setup"
     ? env.CF_PAGES_URL
@@ -13,10 +17,11 @@ const netlifyPreviewURL =
     : undefined;
 
 export const SITE: Site = {
-  website:
-    cloudflarePreviewURL ||
-    netlifyPreviewURL ||
-    "https://astro-paper.pages.dev/",
+  website: isProductionSite
+    ? "https://works.lordmi.com/"
+    : cloudflarePreviewURL ||
+      netlifyPreviewURL ||
+      "https://astro-paper.pages.dev/",
   author: "米",
   desc: "從商業趨勢到企業營運。分享我對 AI 產業、商業模式與企業經營的觀察與判斷。",
   title: "LordMi Works",

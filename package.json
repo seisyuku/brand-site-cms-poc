@@ -6,6 +6,7 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build && jampack ./dist",
+    "build:production": "WORKS_RELEASE=production npm run build && node scripts/check-production.mjs",
     "preview": "astro preview",
     "sync": "astro sync",
     "astro": "astro",
