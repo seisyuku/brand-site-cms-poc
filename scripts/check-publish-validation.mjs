@@ -33,7 +33,10 @@ async function includes(path, expected) {
 }
 
 await scan(dist);
-await includes("index.html", [publishedSlug]);
+// New featured stories may displace the synthetic fixture on the home page.
+await includes("index.html", ["近期觀察"]);
+await includes("admin/publish/index.html", ["發布清單"]);
+await includes("admin/config.yml", ["editorial/publish.json"]);
 await includes("posts/index.html", ["/posts/2/"]);
 const directories = (await readdir(join(dist, "posts"), { withFileTypes: true }))
   .filter(entry => entry.isDirectory())

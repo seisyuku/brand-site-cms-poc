@@ -4,6 +4,7 @@ backend:
   repo: seisyuku/brand-site-cms-poc
   branch: codex/Works_Web-setup
 
+site_url: https://codex-works-web-setup.brand-site-cms-t09-preview.pages.dev
 media_folder: public/assets
 public_folder: /assets
 output:
@@ -11,8 +12,9 @@ output:
 
 collections:
   - name: posts
-    label: Posts
+    label: 文章與草稿
     folder: src/content/blog
+    preview_path: 'posts/{{fields.slug}}/'
     create: true
     delete: false
     extension: md
@@ -38,7 +40,7 @@ collections:
         unique: true
         pattern: ['^(?![0-9]+$)[a-z0-9]+(-[a-z0-9]+)*$', 'Use lowercase letters, digits and hyphens. A slug cannot contain only digits.']
         hint: Sets the URL and initial filename. Keep this value when editing an existing post to preserve its public URL.
-      - { name: draft, label: Draft, widget: boolean, required: false }
+      - { name: draft, label: 草稿, widget: boolean, required: false, hint: "取消草稿並儲存後會出現在公開預覽站。正式發布請使用「確認發布」。" }
       - { name: featured, label: Featured, widget: boolean, required: false }
       - { name: tags, label: Tags, widget: list, required: false }
       - { name: ogImage, label: Open Graph image, widget: image, required: false }
@@ -55,3 +57,19 @@ collections:
           - { name: layout, widget: hidden, default: ../layouts/AboutLayout.astro }
           - { name: title, label: Title, widget: string }
           - { name: body, label: Body, widget: markdown, required: false }
+
+  - name: publishing
+    label: 確認發布
+    files:
+      - name: release
+        label: 發布一篇文章
+        file: editorial/publish.json
+        format: json
+        preview_path: admin/publish/
+        fields:
+          - name: approval
+            label: 本次發布碼
+            widget: string
+            required: true
+            pattern: ['^[a-z0-9]+(-[a-z0-9]+)*@[a-f0-9]{40}$', '請從發布清單複製完整發布碼。']
+            hint: '先到 [發布清單](https://codex-works-web-setup.brand-site-cms-t09-preview.pages.dev/admin/publish/) 預覽文章並複製發布碼。貼上取代舊碼，按儲存即核准此版本公開至 works.lordmi.com。'

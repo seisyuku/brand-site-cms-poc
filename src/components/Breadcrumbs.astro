@@ -7,6 +7,7 @@ const { wide = false } = Astro.props;
 const parts = Astro.url.pathname.split("/").filter(Boolean);
 const [section, tagOrPage, tagPage] = parts;
 const labels: Record<string, string> = {
+  admin: "發布清單",
   posts: "文章與觀點",
   tags: "文章分類",
   about: "關於我",

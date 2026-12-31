@@ -1,5 +1,5 @@
 ---
-import { SITE } from "@config";
+import { SITE, isProductionSite } from "@config";
 
 interface Props {
   noMarginTop?: boolean;
@@ -12,6 +12,7 @@ const { noMarginTop = false } = Astro.props;
   <div class="site-container footer-inner">
     <span>© {new Date().getFullYear()} {SITE.title} · 米的商業現場</span>
     <div>
+      {!isProductionSite && <a href="/admin/publish/">發布清單</a>}
       <a href="/rss.xml">RSS</a>
       <a href="/contact/">聯絡合作</a>
     </div>

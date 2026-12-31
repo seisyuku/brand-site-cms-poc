@@ -1,0 +1,100 @@
+name: Publish approved article
+on:
+  push:
+    branches: [codex/Works_Web-setup]
+    paths: [editorial/publish.json]
+
+permissions:
+  contents: write
+  checks: read
+
+concurrency:
+  group: works-production-article
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
+      HUSKY: 0
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Verify the reviewed preview
+        id: review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if node -e 'process.exit(require("./editorial/publish.json").approval === "" ? 0 : 1)'; then
+            echo "No approval. Production remains unchanged." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          test "$(git diff --name-only HEAD^ HEAD)" = editorial/publish.json
+          gh api "repos/$GITHUB_REPOSITORY/commits/$(git rev-parse HEAD^)/check-runs" \
+            --jq '.check_runs[] | select(.name == "Cloudflare Pages: brand-site-cms-t09-preview" and .conclusion == "success") | .id' | grep -Eq '^[0-9]+$'
+          echo 'ready=yes' >> "$GITHUB_OUTPUT"
+      - name: Prepare one article from the reviewed revision
+        if: steps.review.outputs.ready == 'yes'
+        id: prepare
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm run astro -- build
+          git worktree add --detach "$RUNNER_TEMP/live" origin/codex/works-production
+          node scripts/prepare-post.mjs "$RUNNER_TEMP/live"
+      - name: Validate production in isolation
+        if: steps.prepare.outputs.slug != ''
+        env:
+          SLUG: ${{ steps.prepare.outputs.slug }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/live"
+          npm ci --no-audit --no-fund
+          npm run build:production
+          test -s "dist/posts/$SLUG/index.html"
+          grep -Fq "/posts/$SLUG/" dist/rss.xml
+          grep -Fq "/posts/$SLUG/" dist/sitemap-0.xml
+          grep -Fq "$SLUG" dist/search/index.html
+          git diff --cached --check -- src/utils/postFilter.ts
+          git diff --exit-code
+      - name: Fast-forward production only after validation
+        if: steps.prepare.outputs.slug != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ steps.prepare.outputs.slug }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/live"
+          if git diff --cached --quiet; then
+            echo "Already published." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git -c 'user.name=github-actions[bot]' -c 'user.email=41898282+github-actions[bot]@users.noreply.github.com' commit -m "Publish $SLUG from $GITHUB_SHA [skip netlify]"
+          git -c credential.helper='!gh auth git-credential' push origin HEAD:refs/heads/codex/works-production
+          echo "Submitted to Cloudflare Pages: https://works.lordmi.com/posts/$SLUG/" >> "$GITHUB_STEP_SUMMARY"
+          for attempt in {1..36}; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$(git rev-parse HEAD)/check-runs" \
+              --jq '[.check_runs[] | select(.name == "Cloudflare Pages: lordmi-works")][0].conclusion // "pending"')
+            if [[ "$state" == success ]]; then
+              if curl --silent --show-error --fail --max-time 15 "https://works.lordmi.com/posts/$SLUG/" -o "$RUNNER_TEMP/online.html" && grep -Fq "https://works.lordmi.com/posts/$SLUG/" "$RUNNER_TEMP/online.html"; then
+                echo "Verified https://works.lordmi.com/posts/$SLUG/" >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            elif [[ "$state" != pending ]]; then
+              echo "::error::Cloudflare deployment result: $state"
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "::error::Production commit pushed but deployment not verified. Check Cloudflare Pages."
+          exit 1

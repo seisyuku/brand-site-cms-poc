@@ -1,0 +1,120 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import Main from "@layouts/Main.astro";
+import Header from "@components/Header.astro";
+import Footer from "@components/Footer.astro";
+import getSortedPosts from "@utils/getSortedPosts";
+import postFilter from "@utils/postFilter";
+import { isProductionSite } from "@config";
+import fixtures from "../../../../editorial/fixtures.json";
+
+const revision = process.env.CF_PAGES_COMMIT_SHA ?? "";
+const ready =
+  !isProductionSite &&
+  process.env.CF_PAGES_BRANCH === "codex/Works_Web-setup" &&
+  /^[a-f0-9]{40}$/.test(revision);
+const posts = getSortedPosts(await getCollection("blog", postFilter)).filter(
+  p =>
+    !fixtures.includes(p.slug) &&
+    /^(?![0-9]+$)[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug)
+);
+---
+
+<Layout title="發布清單 | LordMi Works">
+  <Header />
+  <Main
+    pageTitle="發布清單"
+    pageDesc="先預覽，再把該篇發布碼貼到後台的「確認發布」。儲存後，通過檢查的文章會自動上線。"
+  >
+    <ol>
+      {
+        posts.map(({ slug, data, id }) => (
+          <li data-post={slug} data-source={id}>
+            <h2>{data.title}</h2>
+            <p>{data.description}</p>
+            <div class="inline-links">
+              <a href={`/posts/${slug}/`} target="_blank" rel="noopener">
+                預覽文章 ↗
+              </a>
+              {ready && (
+                <button type="button" data-code={`${slug}@${revision}`}>
+                  複製發布碼
+                </button>
+              )}
+            </div>
+            {ready && (
+              <details>
+                <summary>查看發布碼</summary>
+                <code>
+                  {slug}@{revision}
+                </code>
+              </details>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+    {
+      !posts.length && (
+        <p>
+          目前沒有可發布的文章。請先儲存一篇已取消草稿、已到發布時間的新文章，等預覽更新後再回來。測試文章會自動排除。
+        </p>
+      )
+    }
+    {
+      posts.length > 0 && !ready && (
+        <p>只有 Cloudflare 測試分支的預覽站會提供發布碼。</p>
+      )
+    }
+    <p role="status"></p>
+    <div class="inline-links">
+      <a href="/admin/" data-astro-reload>開啟 Sveltia 後台 →</a>
+      <a
+        href="https://github.com/seisyuku/brand-site-cms-poc/actions?query=workflow%3A%22Publish+approved+article%22"
+        target="_blank"
+        rel="noopener">查看發布進度 ↗</a
+      >
+    </div>
+    <p class="muted-text">
+      每次只發布一篇。若預覽站已有更新，請重新整理後再確認。預覽頁面可公開存取，請勿放入機密內容。
+    </p>
+  </Main>
+  <Footer />
+</Layout>
+<style>
+  li {
+    padding-block: var(--space-6);
+    border-bottom: 1px solid rgb(var(--color-border));
+  }
+  button {
+    color: rgb(var(--color-accent));
+    text-decoration: underline;
+    min-height: 44px;
+  }
+  details,
+  .muted-text {
+    font-size: 0.9rem;
+    margin-block: var(--space-4);
+  }
+  summary {
+    cursor: pointer;
+  }
+  code {
+    user-select: all;
+  }
+</style>
+<script>
+  document.addEventListener("click", async event => {
+    const button = event.target;
+    if (!(button instanceof HTMLButtonElement) || !button.dataset.code) return;
+    const status = document.querySelector("main [role=status]");
+    if (!status) return;
+    try {
+      await navigator.clipboard.writeText(button.dataset.code);
+      status.textContent = "已複製。請到 Sveltia「確認發布」貼上並儲存。";
+    } catch {
+      status.textContent = "請展開「查看發布碼」並手動複製。";
+    }
+  });
+</script>
