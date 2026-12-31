@@ -19,9 +19,7 @@ const netlifyPreviewURL =
 export const SITE: Site = {
   website: isProductionSite
     ? "https://works.lordmi.com/"
-    : cloudflarePreviewURL ||
-      netlifyPreviewURL ||
-      "https://astro-paper.pages.dev/",
+    : cloudflarePreviewURL || netlifyPreviewURL || "http://localhost:4321/",
   author: "米",
   desc: "從商業趨勢到企業營運。分享我對 AI 產業、商業模式與企業經營的觀察與判斷。",
   title: "LordMi Works",

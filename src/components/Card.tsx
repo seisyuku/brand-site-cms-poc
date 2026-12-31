@@ -7,9 +7,15 @@ export interface Props {
   href?: string;
   frontmatter: CollectionEntry<"blog">["data"];
   secHeading?: boolean;
+  fromSearch?: boolean;
 }
 
-export default function Card({ href, frontmatter, secHeading = true }: Props) {
+export default function Card({
+  href,
+  frontmatter,
+  secHeading = true,
+  fromSearch = false,
+}: Props) {
   const { title, pubDatetime, modDatetime, description, tags } = frontmatter;
   const category = getPostCategory(tags);
   const Heading = secHeading ? "h2" : "h3";
@@ -27,7 +33,9 @@ export default function Card({ href, frontmatter, secHeading = true }: Props) {
       </div>
       <div>
         <Heading style={{ viewTransitionName: slugifyStr(title) }}>
-          <a href={href}>{title}</a>
+          <a href={href} data-astro-reload={fromSearch ? "" : undefined}>
+            {title}
+          </a>
         </Heading>
         <p>{description}</p>
       </div>

@@ -1,5 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
+  "exclude": ["dist", ".jampack", "node_modules"],
   "compilerOptions": {
     "baseUrl": "src",
     "jsx": "react-jsx",

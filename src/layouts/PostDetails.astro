@@ -49,6 +49,12 @@ const layoutProps = {
 <Layout {...layoutProps}>
   <Header activeNav="posts" />
 
+  <div
+    aria-hidden="true"
+    class="pointer-events-none fixed top-[var(--site-header-height,0px)] z-10 h-1 w-full"
+  >
+    <div id="myBar" class="h-1 w-0 bg-skin-accent"></div>
+  </div>
   <main id="main-content" class="reading-surface flex-1">
     <div class="reading-container post-content">
       <div class="inline-links"><a href="/posts/">← 文章與觀點</a></div>
@@ -117,113 +123,73 @@ const layoutProps = {
   }
 </style>
 
-<script is:inline>
-  /** Create a progress indicator
-   *  at the top */
-  function createProgressBar() {
-    // Create the main container div
-    const progressContainer = document.createElement("div");
-    progressContainer.className =
-      "progress-container fixed top-[var(--site-header-height,0px)] z-10 h-1 w-full bg-skin-fill";
-
-    // Create the progress bar div
-    const progressBar = document.createElement("div");
-    progressBar.className = "progress-bar h-1 w-0 bg-skin-accent";
-    progressBar.id = "myBar";
-
-    // Append the progress bar to the progress container
-    progressContainer.appendChild(progressBar);
-
-    // Append the progress container to the document body or any other desired parent element
-    document.body.appendChild(progressContainer);
-  }
-  createProgressBar();
-
-  /** Update the progress bar
-   *  when user scrolls */
-  function updateScrollProgress() {
-    const winScroll =
-      document.body.scrollTop || document.documentElement.scrollTop;
-    const height =
-      document.documentElement.scrollHeight -
-      document.documentElement.clientHeight;
-    const scrolled = (winScroll / height) * 100;
-    if (document) {
-      const myBar = document.getElementById("myBar");
-      if (myBar) {
-        myBar.style.width = scrolled + "%";
-      }
+<script>
+  // Astro runs bundled scripts once. Bind page-specific listeners for each visit.
+  function connectArticle() {
+    const article = document.getElementById("article");
+    const bar = document.getElementById("myBar");
+    if (!article || !bar) return;
+    const events = new AbortController();
+    const { signal } = events;
+    function updateProgress() {
+      const range = document.documentElement.scrollHeight - innerHeight;
+      const fraction =
+        range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0;
+      if (bar) bar.style.width = fraction * 100 + "%";
     }
-  }
-  document.addEventListener("scroll", updateScrollProgress);
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, {
+      passive: true,
+      signal,
+    });
+    window.addEventListener("resize", updateProgress, { signal });
+    article.addEventListener("load", updateProgress, { capture: true, signal });
+    document.addEventListener("astro:before-swap", () => events.abort(), {
+      once: true,
+    });
+    document
+      .getElementById("back-to-top")
+      ?.addEventListener("click", () => window.scrollTo(0, 0), { signal });
 
-  /** Attaches links to headings in the document,
-   *  allowing sharing of sections easily */
-  function addHeadingLinks() {
-    let headings = Array.from(
-      document.querySelectorAll("#article :is(h2, h3, h4, h5, h6)[id]")
-    );
-    for (let heading of headings) {
-      heading.classList.add("group");
-      let link = document.createElement("a");
-      link.innerText = "#";
-      link.className = "heading-link hidden group-hover:inline-block ml-2";
+    for (const heading of article.querySelectorAll(
+      "h2[id],h3[id],h4[id],h5[id],h6[id]"
+    )) {
+      if (heading.querySelector(".heading-link")) continue;
+      const link = document.createElement("a");
+      link.textContent = "#";
+      link.setAttribute("aria-label", "連結至" + heading.textContent);
+      link.className =
+        "heading-link ml-2 opacity-0 group-hover:opacity-100 focus:opacity-100";
       link.href = "#" + heading.id;
-      link.ariaHidden = "true";
-      heading.appendChild(link);
+      heading.classList.add("group");
+      heading.append(link);
     }
-  }
-  addHeadingLinks();
-
-  /** Attaches copy buttons to code blocks in the document,
-   * allowing users to copy code easily. */
-  function attachCopyButtons() {
-    let copyButtonLabel = "複製";
-    let codeBlocks = Array.from(document.querySelectorAll("pre"));
-
-    for (let codeBlock of codeBlocks) {
-      let wrapper = document.createElement("div");
-      wrapper.style.position = "relative";
-
-      let copyButton = document.createElement("button");
-      copyButton.className =
-        "copy-code absolute right-3 -top-3 rounded bg-skin-card px-2 py-1 text-xs leading-4 text-skin-base font-medium";
-      copyButton.innerHTML = copyButtonLabel;
-      codeBlock.setAttribute("tabindex", "0");
-      codeBlock.appendChild(copyButton);
-
-      // wrap codebock with relative parent element
-      codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
-      wrapper.appendChild(codeBlock);
-
-      copyButton.addEventListener("click", async () => {
-        await copyCode(codeBlock, copyButton);
+    for (const block of article.querySelectorAll("pre")) {
+      const code = block.querySelector("code");
+      if (!code || block.parentElement?.classList.contains("code-wrapper"))
+        continue;
+      const wrapper = document.createElement("div");
+      wrapper.className = "code-wrapper relative";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className =
+        "copy-code absolute right-3 -top-3 rounded bg-skin-card px-2 py-1 text-xs font-medium";
+      button.textContent = "複製";
+      block.tabIndex = 0;
+      block.before(wrapper);
+      wrapper.append(block, button);
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(code.textContent ?? "");
+          button.textContent = "已複製";
+        } catch {
+          button.textContent = "請手動複製";
+        }
+        setTimeout(() => {
+          button.textContent = "複製";
+        }, 2000);
       });
     }
-
-    async function copyCode(block, button) {
-      let code = block.querySelector("code");
-      let text = code?.innerText;
-
-      await navigator.clipboard.writeText(text ?? "");
-
-      // visual feedback that task is completed
-      button.innerText = "已複製";
-
-      setTimeout(() => {
-        button.innerText = copyButtonLabel;
-      }, 700);
-    }
   }
-  attachCopyButtons();
-
-  /** Scrolls the document to the top when
-   * the "Back to Top" button is clicked. */
-  function backToTop() {
-    document.querySelector("#back-to-top")?.addEventListener("click", () => {
-      document.body.scrollTop = 0; // For Safari
-      document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
-    });
-  }
-  backToTop();
+  document.addEventListener("astro:page-load", connectArticle);
 </script>

@@ -25,6 +25,11 @@ const searchList = sortedPosts.map(({ data, slug }) => ({
 <Layout title={`搜尋 | ${SITE.title}`}>
   <Header activeNav="search" />
   <Main pageTitle="搜尋" pageDesc="依標題或摘要搜尋文章。">
+    {
+      searchList.length === 0 && (
+        <p class="muted-text mb-4">文章準備中，目前尚無可搜尋的文章。</p>
+      )
+    }
     <SearchBar client:load searchList={searchList} />
   </Main>
   <Footer />

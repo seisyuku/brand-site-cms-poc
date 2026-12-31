@@ -1,5 +1,5 @@
 ---
-import { LOCALE, SITE } from "@config";
+import { LOCALE, SITE, isProductionSite } from "@config";
 import "@styles/base.css";
 import { ViewTransitions } from "astro:transitions";
 
@@ -34,12 +34,13 @@ const socialImageURL = new URL(
 ---
 
 <!doctype html>
-<html lang=`${LOCALE.lang}` class={`${scrollSmooth && "scroll-smooth"}`}>
+<html lang=`${LOCALE.lang}` class:list={[{ "scroll-smooth": scrollSmooth }]}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalURL} />
+    {!isProductionSite && <meta name="robots" content="noindex" />}
     <meta name="generator" content={Astro.generator} />
 
     <!-- General Meta Tags -->

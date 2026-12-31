@@ -1,5 +1,5 @@
 import Fuse from "fuse.js";
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Card from "@components/Card";
 import type { CollectionEntry } from "astro:content";
 
@@ -14,64 +14,39 @@ interface Props {
   searchList: SearchItem[];
 }
 
-interface SearchResult {
-  item: SearchItem;
-  refIndex: number;
-}
-
 export default function SearchBar({ searchList }: Props) {
-  const inputRef = useRef<HTMLInputElement>(null);
   const [inputVal, setInputVal] = useState("");
-  const [searchResults, setSearchResults] = useState<SearchResult[] | null>(
-    null
-  );
-
-  const handleChange = (e: React.FormEvent<HTMLInputElement>) => {
-    setInputVal(e.currentTarget.value);
-  };
-
+  const query = inputVal.trim();
   const fuse = useMemo(
     () =>
       new Fuse(searchList, {
         keys: ["title", "description"],
-        includeMatches: true,
         minMatchCharLength: 2,
         threshold: 0.5,
       }),
     [searchList]
   );
+  const results = useMemo(
+    () => (query.length >= 2 ? fuse.search(query) : []),
+    [fuse, query]
+  );
 
   useEffect(() => {
-    // if URL has search query,
-    // insert that search query in input field
-    const searchUrl = new URLSearchParams(window.location.search);
-    const searchStr = searchUrl.get("q");
-    if (searchStr) setInputVal(searchStr);
-
-    // put focus cursor at the end of the string
-    setTimeout(function () {
-      inputRef.current!.selectionStart = inputRef.current!.selectionEnd =
-        searchStr?.length || 0;
-    }, 50);
+    const restore = () =>
+      setInputVal(new URL(location.href).searchParams.get("q") ?? "");
+    restore();
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
   }, []);
 
-  useEffect(() => {
-    // Add search result only if
-    // input value is more than one character
-    let inputResult = inputVal.length > 1 ? fuse.search(inputVal) : [];
-    setSearchResults(inputResult);
-
-    // Update search string in URL
-    if (inputVal.length > 0) {
-      const searchParams = new URLSearchParams(window.location.search);
-      searchParams.set("q", inputVal);
-      const newRelativePathQuery =
-        window.location.pathname + "?" + searchParams.toString();
-      history.replaceState(history.state, "", newRelativePathQuery);
-    } else {
-      history.replaceState(history.state, "", window.location.pathname);
-    }
-  }, [inputVal]);
+  function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const value = event.currentTarget.value;
+    setInputVal(value);
+    const url = new URL(location.href);
+    if (value.trim()) url.searchParams.set("q", value.trim());
+    else url.searchParams.delete("q");
+    history.replaceState(history.state, "", url);
+  }
 
   return (
     <>
@@ -87,32 +62,30 @@ export default function SearchBar({ searchList }: Props) {
         bg-skin-fill py-3 pl-10
         pr-3 placeholder:italic placeholder:text-opacity-75 
         focus:border-skin-accent focus:outline-none"
-          placeholder="輸入關鍵字…"
+          placeholder="輸入至少兩個字…"
           type="text"
           name="search"
           value={inputVal}
           onChange={handleChange}
           autoComplete="off"
-          // autoFocus
-          ref={inputRef}
         />
       </label>
 
-      {inputVal.length > 1 && (
+      {query.length >= 2 && (
         <p className="muted-text mt-6" aria-live="polite">
-          「{inputVal}」有 {searchResults?.length ?? 0} 筆結果
+          「{query}」有 {results.length} 筆結果
         </p>
       )}
 
       <ul>
-        {searchResults &&
-          searchResults.map(({ item, refIndex }) => (
-            <Card
-              href={`/posts/${item.slug}/`}
-              frontmatter={item.data}
-              key={`${refIndex}-${item.slug}`}
-            />
-          ))}
+        {results.map(({ item }) => (
+          <Card
+            href={`/posts/${item.slug}/`}
+            frontmatter={item.data}
+            fromSearch
+            key={item.slug}
+          />
+        ))}
       </ul>
     </>
   );

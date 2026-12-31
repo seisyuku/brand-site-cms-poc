@@ -81,12 +81,14 @@
   .standard-page .prose > :first-child {
     margin-top: 0;
   }
-  .standard-page h2 {
+  .standard-page h2,
+  #article h2 {
     font-family: var(--font-display);
     font-size: var(--type-section-title);
     line-height: 1.45;
   }
-  .standard-page h3 {
+  .standard-page h3,
+  #article h3 {
     font-size: var(--type-subsection-title);
     line-height: 1.45;
   }

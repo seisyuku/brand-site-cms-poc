@@ -1,3 +1,4 @@
+import { checkRender } from "./check-render.mjs";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -68,3 +69,5 @@ for (const slug of ["siri-ai-ios-test", "controlcode", "sveltia-cms-poc"]) {
   await includes(`posts/${slug}/index.html`, [`/posts/${slug}/`]);
 }
 console.log("T07: public routes, pagination, tags, RSS, sitemap, search and all dist files passed.");
+
+await checkRender(dist, false);

@@ -11,6 +11,10 @@ module.exports = {
   },
   overrides: [
     {
+      files: ["**/*.astro/*.js"],
+      parser: "@typescript-eslint/parser",
+    },
+    {
       files: ["*.astro"],
       parser: "astro-eslint-parser",
       parserOptions: {
